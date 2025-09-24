@@ -1,0 +1,327 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="navbar">
+    <view class="navbar-brand">
+      <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+      <text class="brand-text">NBA 2K 队友匹配</text>
+    </view>
+    <view class="navbar-actions">
+      <view class="notification-btn" bindtap="onNotificationTap">
+        <image class="icon" src="/images/icons/bell.svg" mode="aspectFit"></image>
+        <view class="badge" wx:if="{{hasNotification}}">{{notificationCount}}</view>
+      </view>
+      <view class="profile-btn" bindtap="onProfileTap">
+        <image class="avatar" src="{{userInfo.avatar || '/images/default-avatar.png'}}" mode="aspectFit"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-section">
+    <view class="search-bar">
+      <image class="search-icon" src="/images/icons/search.svg" mode="aspectFit"></image>
+      <input 
+        class="search-input" 
+        placeholder="搜索队友、房间或游戏模式..." 
+        value="{{searchQuery}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <view class="filter-btn" bindtap="onFilterTap">
+        <image class="icon" src="/images/icons/filter.svg" mode="aspectFit"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速匹配卡片 -->
+  <view class="quick-match-section">
+    <view class="card quick-match-card">
+      <view class="card-header">
+        <view class="card-title">快速匹配</view>
+        <view class="card-subtitle">找到最适合的队友</view>
+      </view>
+      <view class="card-body">
+        <view class="match-options">
+          <view class="match-option" bindtap="onQuickMatch" data-type="ranked">
+            <view class="option-icon">
+              <image src="/images/icons/trophy.svg" mode="aspectFit"></image>
+            </view>
+            <view class="option-content">
+              <text class="option-title">排位赛</text>
+              <text class="option-desc">竞技模式匹配</text>
+            </view>
+            <view class="option-arrow">
+              <image src="/images/icons/arrow-right.svg" mode="aspectFit"></image>
+            </view>
+          </view>
+          
+          <view class="match-option" bindtap="onQuickMatch" data-type="casual">
+            <view class="option-icon">
+              <image src="/images/icons/gamepad.svg" mode="aspectFit"></image>
+            </view>
+            <view class="option-content">
+              <text class="option-title">休闲模式</text>
+              <text class="option-desc">轻松娱乐匹配</text>
+            </view>
+            <view class="option-arrow">
+              <image src="/images/icons/arrow-right.svg" mode="aspectFit"></image>
+            </view>
+          </view>
+          
+          <view class="match-option" bindtap="onQuickMatch" data-type="training">
+            <view class="option-icon">
+              <image src="/images/icons/target.svg" mode="aspectFit"></image>
+            </view>
+            <view class="option-content">
+              <text class="option-title">训练模式</text>
+              <text class="option-desc">技能提升匹配</text>
+            </view>
+            <view class="option-arrow">
+              <image src="/images/icons/arrow-right.svg" mode="aspectFit"></image>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-section">
+    <view class="stats-grid">
+      <view class="stat-card">
+        <view class="stat-number">{{stats.onlineUsers}}</view>
+        <view class="stat-label">在线用户</view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-number">{{stats.activeRooms}}</view>
+        <view class="stat-label">活跃房间</view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-number">{{stats.todayMatches}}</view>
+        <view class="stat-label">今日匹配</view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-number">{{stats.totalUsers}}</view>
+        <view class="stat-label">总用户数</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 热门房间 -->
+  <view class="popular-rooms-section">
+    <view class="section-header">
+      <text class="section-title">热门房间</text>
+      <text class="section-action" bindtap="onViewAllRooms">查看全部</text>
+    </view>
+    
+    <scroll-view class="rooms-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="rooms-list">
+        <view 
+          class="room-card" 
+          wx:for="{{popularRooms}}" 
+          wx:key="id"
+          bindtap="onRoomTap"
+          data-room="{{item}}"
+        >
+          <view class="room-header">
+            <view class="room-title">{{item.name}}</view>
+            <view class="room-status {{item.status}}">
+              <view class="status-dot"></view>
+              <text>{{item.statusText}}</text>
+            </view>
+          </view>
+          
+          <view class="room-info">
+            <view class="room-mode">
+              <image class="mode-icon" src="/images/icons/{{item.mode}}.svg" mode="aspectFit"></image>
+              <text>{{item.modeText}}</text>
+            </view>
+            <view class="room-players">
+              <image class="players-icon" src="/images/icons/users.svg" mode="aspectFit"></image>
+              <text>{{item.currentPlayers}}/{{item.maxPlayers}}</text>
+            </view>
+          </view>
+          
+          <view class="room-tags">
+            <text class="tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text>
+          </view>
+          
+          <view class="room-footer">
+            <view class="room-host">
+              <image class="host-avatar" src="{{item.host.avatar}}" mode="aspectFit"></image>
+              <text class="host-name">{{item.host.name}}</text>
+            </view>
+            <view class="room-rating">
+              <image class="star-icon" src="/images/icons/star.svg" mode="aspectFit"></image>
+              <text>{{item.rating}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 推荐队友 -->
+  <view class="recommended-players-section">
+    <view class="section-header">
+      <text class="section-title">推荐队友</text>
+      <text class="section-action" bindtap="onViewAllPlayers">查看全部</text>
+    </view>
+    
+    <view class="players-grid">
+      <view 
+        class="player-card" 
+        wx:for="{{recommendedPlayers}}" 
+        wx:key="id"
+        bindtap="onPlayerTap"
+        data-player="{{item}}"
+      >
+        <view class="player-avatar-container">
+          <image class="player-avatar" src="{{item.avatar}}" mode="aspectFit"></image>
+          <view class="online-indicator {{item.online ? 'online' : 'offline'}}"></view>
+        </view>
+        
+        <view class="player-info">
+          <text class="player-name">{{item.name}}</text>
+          <text class="player-level">Lv.{{item.level}}</text>
+        </view>
+        
+        <view class="player-stats">
+          <view class="stat-item">
+            <text class="stat-value">{{item.winRate}}%</text>
+            <text class="stat-label">胜率</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-value">{{item.rating}}</text>
+            <text class="stat-label">评分</text>
+          </view>
+        </view>
+        
+        <view class="player-tags">
+          <text class="tag primary" wx:if="{{item.isPro}}">职业</text>
+          <text class="tag" wx:for="{{item.positions}}" wx:key="*this">{{item}}</text>
+        </view>
+        
+        <view class="player-actions">
+          <button class="btn btn-sm btn-outline" bindtap="onInvitePlayer" data-player="{{item}}">
+            邀请
+          </button>
+          <button class="btn btn-sm btn-primary" bindtap="onChatWithPlayer" data-player="{{item}}">
+            聊天
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近活动 -->
+  <view class="recent-activity-section">
+    <view class="section-header">
+      <text class="section-title">最近活动</text>
+      <text class="section-action" bindtap="onViewAllActivity">查看全部</text>
+    </view>
+    
+    <view class="activity-list">
+      <view 
+        class="activity-item" 
+        wx:for="{{recentActivity}}" 
+        wx:key="id"
+        bindtap="onActivityTap"
+        data-activity="{{item}}"
+      >
+        <view class="activity-icon">
+          <image src="/images/icons/{{item.type}}.svg" mode="aspectFit"></image>
+        </view>
+        
+        <view class="activity-content">
+          <text class="activity-title">{{item.title}}</text>
+          <text class="activity-desc">{{item.description}}</text>
+          <text class="activity-time">{{item.timeAgo}}</text>
+        </view>
+        
+        <view class="activity-arrow">
+          <image src="/images/icons/arrow-right.svg" mode="aspectFit"></image>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部间距 -->
+  <view class="bottom-spacer"></view>
+</view>
+
+<!-- 加载状态 -->
+<view class="loading-overlay" wx:if="{{loading}}">
+  <view class="loading-spinner">
+    <view class="spinner"></view>
+    <text class="loading-text">{{loadingText}}</text>
+  </view>
+</view>
+
+<!-- 筛选弹窗 -->
+<view class="modal-overlay" wx:if="{{showFilterModal}}" bindtap="onCloseFilterModal">
+  <view class="modal filter-modal" catchtap="">
+    <view class="modal-header">
+      <text class="modal-title">筛选条件</text>
+      <view class="modal-close" bindtap="onCloseFilterModal">
+        <image src="/images/icons/close.svg" mode="aspectFit"></image>
+      </view>
+    </view>
+    
+    <view class="modal-body">
+      <view class="filter-group">
+        <text class="filter-label">游戏模式</text>
+        <view class="filter-options">
+          <view 
+            class="filter-option {{filterOptions.mode === item.value ? 'active' : ''}}"
+            wx:for="{{gameModes}}" 
+            wx:key="value"
+            bindtap="onFilterOptionTap"
+            data-type="mode"
+            data-value="{{item.value}}"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </view>
+      
+      <view class="filter-group">
+        <text class="filter-label">技能等级</text>
+        <view class="filter-options">
+          <view 
+            class="filter-option {{filterOptions.skill === item.value ? 'active' : ''}}"
+            wx:for="{{skillLevels}}" 
+            wx:key="value"
+            bindtap="onFilterOptionTap"
+            data-type="skill"
+            data-value="{{item.value}}"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </view>
+      
+      <view class="filter-group">
+        <text class="filter-label">在线状态</text>
+        <view class="filter-options">
+          <view 
+            class="filter-option {{filterOptions.online === item.value ? 'active' : ''}}"
+            wx:for="{{onlineStatus}}" 
+            wx:key="value"
+            bindtap="onFilterOptionTap"
+            data-type="online"
+            data-value="{{item.value}}"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="modal-footer">
+      <button class="btn btn-secondary" bindtap="onResetFilter">重置</button>
+      <button class="btn btn-primary" bindtap="onApplyFilter">应用筛选</button>
+    </view>
+  </view>
+</view>

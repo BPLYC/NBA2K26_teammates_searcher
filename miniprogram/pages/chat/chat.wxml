@@ -1,0 +1,285 @@
+<!--chat.wxml-->
+<view class="chat-container">
+  <!-- 聊天头部 -->
+  <view class="chat-header">
+    <view class="header-left">
+      <view class="back-btn" bindtap="onBackTap">
+        <image class="back-icon" src="/images/icons/arrow-left.svg" mode="aspectFit"></image>
+      </view>
+      <view class="chat-info">
+        <view class="chat-title">{{chatTitle}}</view>
+        <view class="chat-subtitle">{{chatSubtitle}}</view>
+      </view>
+    </view>
+    
+    <view class="header-right">
+      <view class="online-status {{isOnline ? 'online' : 'offline'}}">
+        <view class="status-dot"></view>
+        <text class="status-text">{{isOnline ? '在线' : '离线'}}</text>
+      </view>
+      <view class="more-btn" bindtap="onMoreTap">
+        <image class="more-icon" src="/images/icons/more.svg" mode="aspectFit"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 聊天消息列表 -->
+  <scroll-view 
+    class="messages-container" 
+    scroll-y="true" 
+    scroll-top="{{scrollTop}}"
+    scroll-into-view="{{scrollIntoView}}"
+    bindscrolltoupper="onScrollToUpper"
+    enhanced="true"
+    show-scrollbar="false"
+  >
+    <!-- 加载更多指示器 -->
+    <view class="load-more" wx:if="{{hasMoreMessages && !loadingMore}}">
+      <text class="load-more-text" bindtap="onLoadMore">点击加载更多消息</text>
+    </view>
+    
+    <view class="loading-more" wx:if="{{loadingMore}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 消息列表 -->
+    <view class="messages-list">
+      <view 
+        class="message-item {{item.senderId === currentUserId ? 'sent' : 'received'}}"
+        wx:for="{{messages}}" 
+        wx:key="id"
+        id="message-{{item.id}}"
+      >
+        <!-- 时间分隔线 -->
+        <view class="time-divider" wx:if="{{item.showTime}}">
+          <text class="time-text">{{item.timeText}}</text>
+        </view>
+
+        <!-- 消息内容 -->
+        <view class="message-wrapper">
+          <!-- 头像 (接收的消息显示) -->
+          <view class="message-avatar" wx:if="{{item.senderId !== currentUserId}}">
+            <image class="avatar-img" src="{{item.senderAvatar}}" mode="aspectFit"></image>
+          </view>
+
+          <!-- 消息气泡 -->
+          <view class="message-bubble-container">
+            <!-- 发送者名称 (群聊时显示) -->
+            <view class="sender-name" wx:if="{{isGroupChat && item.senderId !== currentUserId}}">
+              {{item.senderName}}
+            </view>
+
+            <!-- 消息气泡 -->
+            <view class="message-bubble {{item.type}}">
+              <!-- 文本消息 -->
+              <text class="message-text" wx:if="{{item.type === 'text'}}" selectable="true">{{item.content}}</text>
+              
+              <!-- 图片消息 -->
+              <image 
+                class="message-image" 
+                wx:if="{{item.type === 'image'}}"
+                src="{{item.content}}" 
+                mode="widthFix"
+                bindtap="onImageTap"
+                data-src="{{item.content}}"
+              ></image>
+              
+              <!-- 语音消息 -->
+              <view class="message-voice" wx:if="{{item.type === 'voice'}}" bindtap="onVoiceTap" data-message="{{item}}">
+                <image class="voice-icon" src="/images/icons/voice.svg" mode="aspectFit"></image>
+                <text class="voice-duration">{{item.duration}}''</text>
+                <view class="voice-animation {{item.playing ? 'playing' : ''}}">
+                  <view class="wave"></view>
+                  <view class="wave"></view>
+                  <view class="wave"></view>
+                </view>
+              </view>
+              
+              <!-- 位置消息 -->
+              <view class="message-location" wx:if="{{item.type === 'location'}}" bindtap="onLocationTap" data-message="{{item}}">
+                <image class="location-icon" src="/images/icons/location.svg" mode="aspectFit"></image>
+                <view class="location-info">
+                  <text class="location-name">{{item.locationName}}</text>
+                  <text class="location-address">{{item.locationAddress}}</text>
+                </view>
+              </view>
+              
+              <!-- 游戏邀请消息 -->
+              <view class="message-invitation" wx:if="{{item.type === 'invitation'}}" bindtap="onInvitationTap" data-message="{{item}}">
+                <view class="invitation-header">
+                  <image class="invitation-icon" src="/images/icons/gamepad.svg" mode="aspectFit"></image>
+                  <text class="invitation-title">游戏邀请</text>
+                </view>
+                <view class="invitation-content">
+                  <text class="invitation-text">{{item.content}}</text>
+                  <view class="invitation-actions" wx:if="{{item.senderId !== currentUserId && item.status === 'pending'}}">
+                    <button class="btn-accept" bindtap="onAcceptInvitation" data-message="{{item}}">接受</button>
+                    <button class="btn-decline" bindtap="onDeclineInvitation" data-message="{{item}}">拒绝</button>
+                  </view>
+                  <view class="invitation-status" wx:else>
+                    <text class="status-text {{item.status}}">{{item.statusText}}</text>
+                  </view>
+                </view>
+              </view>
+              
+              <!-- 系统消息 -->
+              <view class="message-system" wx:if="{{item.type === 'system'}}">
+                <text class="system-text">{{item.content}}</text>
+              </view>
+            </view>
+
+            <!-- 消息状态 -->
+            <view class="message-status" wx:if="{{item.senderId === currentUserId}}">
+              <view class="status-sending" wx:if="{{item.status === 'sending'}}">
+                <view class="sending-spinner"></view>
+              </view>
+              <view class="status-sent" wx:if="{{item.status === 'sent'}}">
+                <image class="status-icon" src="/images/icons/check.svg" mode="aspectFit"></image>
+              </view>
+              <view class="status-delivered" wx:if="{{item.status === 'delivered'}}">
+                <image class="status-icon" src="/images/icons/check-double.svg" mode="aspectFit"></image>
+              </view>
+              <view class="status-read" wx:if="{{item.status === 'read'}}">
+                <image class="status-icon read" src="/images/icons/check-double.svg" mode="aspectFit"></image>
+              </view>
+              <view class="status-failed" wx:if="{{item.status === 'failed'}}" bindtap="onResendMessage" data-message="{{item}}">
+                <image class="status-icon" src="/images/icons/exclamation.svg" mode="aspectFit"></image>
+              </view>
+            </view>
+          </view>
+
+          <!-- 头像 (发送的消息显示) -->
+          <view class="message-avatar" wx:if="{{item.senderId === currentUserId}}">
+            <image class="avatar-img" src="{{currentUserAvatar}}" mode="aspectFit"></image>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="messages-bottom" id="messages-bottom"></view>
+  </scroll-view>
+
+  <!-- 输入区域 -->
+  <view class="input-container">
+    <!-- 扩展功能面板 -->
+    <view class="input-panel" wx:if="{{showInputPanel}}">
+      <view class="panel-grid">
+        <view class="panel-item" bindtap="onSelectImage">
+          <view class="panel-icon">
+            <image src="/images/icons/image.svg" mode="aspectFit"></image>
+          </view>
+          <text class="panel-text">图片</text>
+        </view>
+        
+        <view class="panel-item" bindtap="onSelectCamera">
+          <view class="panel-icon">
+            <image src="/images/icons/camera.svg" mode="aspectFit"></image>
+          </view>
+          <text class="panel-text">拍照</text>
+        </view>
+        
+        <view class="panel-item" bindtap="onSelectLocation">
+          <view class="panel-icon">
+            <image src="/images/icons/location.svg" mode="aspectFit"></image>
+          </view>
+          <text class="panel-text">位置</text>
+        </view>
+        
+        <view class="panel-item" bindtap="onSendInvitation">
+          <view class="panel-icon">
+            <image src="/images/icons/gamepad.svg" mode="aspectFit"></image>
+          </view>
+          <text class="panel-text">游戏邀请</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 输入栏 -->
+    <view class="input-bar">
+      <view class="input-left">
+        <view class="voice-btn {{isRecording ? 'recording' : ''}}" 
+              bindtouchstart="onVoiceStart" 
+              bindtouchend="onVoiceEnd"
+              bindtouchmove="onVoiceMove"
+              wx:if="{{inputMode === 'voice'}}">
+          <image class="voice-icon" src="/images/icons/microphone.svg" mode="aspectFit"></image>
+          <text class="voice-text">{{isRecording ? '松开发送' : '按住说话'}}</text>
+        </view>
+        
+        <input 
+          class="text-input" 
+          wx:else
+          placeholder="{{inputPlaceholder}}"
+          value="{{inputText}}"
+          bindinput="onInputChange"
+          bindconfirm="onSendText"
+          confirm-type="send"
+          cursor-spacing="10"
+          adjust-position="true"
+          hold-keyboard="true"
+        />
+      </view>
+      
+      <view class="input-right">
+        <view class="mode-switch" bindtap="onSwitchInputMode">
+          <image class="mode-icon" src="/images/icons/{{inputMode === 'text' ? 'microphone' : 'keyboard'}}.svg" mode="aspectFit"></image>
+        </view>
+        
+        <view class="expand-btn" bindtap="onToggleInputPanel">
+          <image class="expand-icon {{showInputPanel ? 'active' : ''}}" src="/images/icons/plus.svg" mode="aspectFit"></image>
+        </view>
+        
+        <view class="send-btn {{canSend ? 'active' : ''}}" bindtap="onSendText" wx:if="{{inputMode === 'text' && inputText.trim()}}">
+          <image class="send-icon" src="/images/icons/send.svg" mode="aspectFit"></image>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 语音录制提示 -->
+  <view class="voice-recording-overlay" wx:if="{{isRecording}}">
+    <view class="recording-modal">
+      <view class="recording-animation">
+        <view class="recording-circle"></view>
+        <view class="recording-wave"></view>
+      </view>
+      <text class="recording-text">{{recordingText}}</text>
+      <text class="recording-hint">上滑取消发送</text>
+    </view>
+  </view>
+
+  <!-- 更多操作菜单 -->
+  <view class="more-menu-overlay" wx:if="{{showMoreMenu}}" bindtap="onCloseMoreMenu">
+    <view class="more-menu" catchtap="">
+      <view class="menu-item" bindtap="onClearHistory">
+        <image class="menu-icon" src="/images/icons/trash.svg" mode="aspectFit"></image>
+        <text class="menu-text">清空聊天记录</text>
+      </view>
+      
+      <view class="menu-item" bindtap="onMuteChat">
+        <image class="menu-icon" src="/images/icons/{{isMuted ? 'volume' : 'volume-off'}}.svg" mode="aspectFit"></image>
+        <text class="menu-text">{{isMuted ? '取消免打扰' : '消息免打扰'}}</text>
+      </view>
+      
+      <view class="menu-item" bindtap="onBlockUser" wx:if="{{!isGroupChat}}">
+        <image class="menu-icon" src="/images/icons/block.svg" mode="aspectFit"></image>
+        <text class="menu-text">拉黑用户</text>
+      </view>
+      
+      <view class="menu-item" bindtap="onReportUser">
+        <image class="menu-icon" src="/images/icons/flag.svg" mode="aspectFit"></image>
+        <text class="menu-text">举报</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 连接状态提示 -->
+<view class="connection-status" wx:if="{{!isConnected}}">
+  <view class="status-bar">
+    <image class="status-icon" src="/images/icons/wifi-off.svg" mode="aspectFit"></image>
+    <text class="status-text">连接已断开，正在重连...</text>
+  </view>
+</view>

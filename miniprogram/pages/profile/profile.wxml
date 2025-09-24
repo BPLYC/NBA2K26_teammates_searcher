@@ -1,0 +1,265 @@
+<!--pages/profile/profile.wxml-->
+<view class="profile-container">
+  <!-- 个人信息卡片 -->
+  <view class="profile-card">
+    <view class="profile-header">
+      <view class="avatar-container">
+        <image class="avatar" src="{{userInfo.avatar || '/assets/images/default-avatar.png'}}" mode="aspectFill" bindtap="onChangeAvatar" />
+        <view class="avatar-edit">
+          <image class="edit-icon" src="/assets/icons/camera.png" />
+        </view>
+      </view>
+      
+      <view class="user-info">
+        <view class="nickname">{{userInfo.nickname || '未设置昵称'}}</view>
+        <view class="user-id">ID: {{userInfo.id || userInfo._id}}</view>
+        <view class="level-badge">
+          <image class="level-icon" src="/assets/icons/level.png" />
+          <text class="level-text">Lv.{{userInfo.level || 1}}</text>
+        </view>
+      </view>
+      
+      <view class="profile-actions">
+        <view class="action-btn" bindtap="onEditProfile">
+          <image class="action-icon" src="/assets/icons/edit.png" />
+        </view>
+        <view class="action-btn" bindtap="onShareProfile">
+          <image class="action-icon" src="/assets/icons/share.png" />
+        </view>
+      </view>
+    </view>
+    
+    <view class="profile-stats">
+      <view class="stat-item">
+        <view class="stat-number">{{stats.gamesPlayed || 0}}</view>
+        <view class="stat-label">场次</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-number">{{stats.winRate || 0}}%</view>
+        <view class="stat-label">胜率</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-number">{{stats.rating || 0}}</view>
+        <view class="stat-label">评分</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-number">{{stats.friends || 0}}</view>
+        <view class="stat-label">好友</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 游戏信息 -->
+  <view class="section-card">
+    <view class="section-header">
+      <image class="section-icon" src="/assets/icons/game.png" />
+      <text class="section-title">游戏信息</text>
+    </view>
+    
+    <view class="game-info">
+      <view class="info-item" bindtap="onEditGameInfo">
+        <view class="info-left">
+          <image class="info-icon" src="/assets/icons/position.png" />
+          <text class="info-label">常用位置</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value">{{gameInfo.position || '未设置'}}</text>
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+      
+      <view class="info-item" bindtap="onEditGameInfo">
+        <view class="info-left">
+          <image class="info-icon" src="/assets/icons/skill.png" />
+          <text class="info-label">技能等级</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value">{{gameInfo.skillLevel || '未设置'}}</text>
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+      
+      <view class="info-item" bindtap="onEditGameInfo">
+        <view class="info-left">
+          <image class="info-icon" src="/assets/icons/time.png" />
+          <text class="info-label">游戏时间</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value">{{gameInfo.playTime || '未设置'}}</text>
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+      
+      <view class="info-item" bindtap="onEditGameInfo">
+        <view class="info-left">
+          <image class="info-icon" src="/assets/icons/team.png" />
+          <text class="info-label">喜欢球队</text>
+        </view>
+        <view class="info-right">
+          <text class="info-value">{{gameInfo.favoriteTeam || '未设置'}}</text>
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成就徽章 -->
+  <view class="section-card">
+    <view class="section-header">
+      <image class="section-icon" src="/assets/icons/achievement.png" />
+      <text class="section-title">成就徽章</text>
+      <view class="header-extra">
+        <text class="extra-text">{{achievements.length}}/{{totalAchievements}}</text>
+      </view>
+    </view>
+    
+    <view class="achievements-grid">
+      <view class="achievement-item {{item.unlocked ? 'unlocked' : 'locked'}}" 
+            wx:for="{{achievements}}" wx:key="id" bindtap="onViewAchievement" data-achievement="{{item}}">
+        <image class="achievement-icon" src="{{item.icon}}" />
+        <text class="achievement-name">{{item.name}}</text>
+      </view>
+    </view>
+    
+    <view class="view-all-btn" bindtap="onViewAllAchievements">
+      <text>查看全部成就</text>
+      <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+    </view>
+  </view>
+
+  <!-- 最近活动 -->
+  <view class="section-card">
+    <view class="section-header">
+      <image class="section-icon" src="/assets/icons/activity.png" />
+      <text class="section-title">最近活动</text>
+    </view>
+    
+    <view class="activities-list">
+      <view class="activity-item" wx:for="{{recentActivities}}" wx:key="id">
+        <view class="activity-icon-container">
+          <image class="activity-icon" src="{{item.icon}}" />
+        </view>
+        <view class="activity-content">
+          <view class="activity-title">{{item.title}}</view>
+          <view class="activity-desc">{{item.description}}</view>
+          <view class="activity-time">{{item.time}}</view>
+        </view>
+        <view class="activity-result" wx:if="{{item.result}}">
+          <text class="result-text {{item.result === 'win' ? 'win' : 'lose'}}">
+            {{item.result === 'win' ? '胜利' : '失败'}}
+          </text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="empty-state" wx:if="{{recentActivities.length === 0}}">
+      <image class="empty-icon" src="/assets/icons/empty.png" />
+      <text class="empty-text">暂无最近活动</text>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="section-card">
+    <view class="menu-list">
+      <view class="menu-item" bindtap="onNavigateToFriends">
+        <view class="menu-left">
+          <image class="menu-icon" src="/assets/icons/friends.png" />
+          <text class="menu-label">我的好友</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-badge" wx:if="{{friendRequests > 0}}">{{friendRequests}}</text>
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+      
+      <view class="menu-item" bindtap="onNavigateToHistory">
+        <view class="menu-left">
+          <image class="menu-icon" src="/assets/icons/history.png" />
+          <text class="menu-label">游戏记录</text>
+        </view>
+        <view class="menu-right">
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+      
+      <view class="menu-item" bindtap="onNavigateToSettings">
+        <view class="menu-left">
+          <image class="menu-icon" src="/assets/icons/settings.png" />
+          <text class="menu-label">设置</text>
+        </view>
+        <view class="menu-right">
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+      
+      <view class="menu-item" bindtap="onNavigateToFeedback">
+        <view class="menu-left">
+          <image class="menu-icon" src="/assets/icons/feedback.png" />
+          <text class="menu-label">意见反馈</text>
+        </view>
+        <view class="menu-right">
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+      
+      <view class="menu-item" bindtap="onNavigateToAbout">
+        <view class="menu-left">
+          <image class="menu-icon" src="/assets/icons/about.png" />
+          <text class="menu-label">关于我们</text>
+        </view>
+        <view class="menu-right">
+          <text class="version-text">v{{version}}</text>
+          <image class="arrow-icon" src="/assets/icons/arrow-right.png" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-section">
+    <view class="logout-btn" bindtap="onLogout">
+      <text>退出登录</text>
+    </view>
+  </view>
+</view>
+
+<!-- 编辑资料弹窗 -->
+<view class="modal-overlay" wx:if="{{showEditModal}}" bindtap="onCloseEditModal">
+  <view class="edit-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">编辑资料</text>
+      <view class="close-btn" bindtap="onCloseEditModal">
+        <image class="close-icon" src="/assets/icons/close.png" />
+      </view>
+    </view>
+    
+    <view class="modal-content">
+      <view class="form-item">
+        <text class="form-label">昵称</text>
+        <input class="form-input" placeholder="请输入昵称" value="{{editForm.nickname}}" bindinput="onNicknameInput" />
+      </view>
+      
+      <view class="form-item">
+        <text class="form-label">个人简介</text>
+        <textarea class="form-textarea" placeholder="请输入个人简介" value="{{editForm.bio}}" bindinput="onBioInput" maxlength="100" />
+        <text class="char-count">{{editForm.bio.length}}/100</text>
+      </view>
+    </view>
+    
+    <view class="modal-actions">
+      <view class="btn-cancel" bindtap="onCloseEditModal">取消</view>
+      <view class="btn-confirm" bindtap="onSaveProfile">保存</view>
+    </view>
+  </view>
+</view>
+
+<!-- 加载状态 -->
+<view class="loading-overlay" wx:if="{{loading}}">
+  <view class="loading-content">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+</view>

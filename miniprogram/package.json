@@ -1,0 +1,200 @@
+{
+  "name": "nba2k-teammates-miniprogram",
+  "version": "1.0.0",
+  "description": "NBA2K队友搜索器小程序 - 帮助玩家找到合适的队友进行游戏",
+  "main": "app.js",
+  "scripts": {
+    "dev": "echo '请在微信开发者工具中打开项目进行开发'",
+    "build": "echo '请在微信开发者工具中进行编译和上传'",
+    "preview": "echo '请在微信开发者工具中进行预览'",
+    "upload": "echo '请在微信开发者工具中进行上传'",
+    "lint": "eslint . --ext .js",
+    "lint:fix": "eslint . --ext .js --fix",
+    "format": "prettier --write '**/*.{js,json,wxml,wxss}'",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": [
+    "miniprogram",
+    "wechat",
+    "nba2k",
+    "gaming",
+    "social",
+    "teammates",
+    "matching",
+    "chat",
+    "real-time"
+  ],
+  "author": {
+    "name": "NBA2K Team",
+    "email": "team@nba2k-teammates.com",
+    "url": "https://nba2k-teammates.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nba2k-team/miniprogram.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nba2k-team/miniprogram/issues"
+  },
+  "homepage": "https://github.com/nba2k-team/miniprogram#readme",
+  "devDependencies": {
+    "eslint": "^8.55.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.0.1",
+    "prettier": "^3.1.1",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.8",
+    "miniprogram-api-typings": "^3.12.2",
+    "miniprogram-simulate": "^1.6.1"
+  },
+  "miniprogram": {
+    "appid": "your-miniprogram-appid",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "enhance": true,
+      "postcss": true,
+      "preloadBackgroundData": false,
+      "minified": true,
+      "newFeature": true,
+      "coverView": true,
+      "nodeModules": false,
+      "autoAudits": false,
+      "showShadowRootInWxmlPanel": true,
+      "scopeDataCheck": false,
+      "uglifyFileName": false,
+      "checkInvalidKey": true,
+      "checkSiteMap": true,
+      "uploadWithSourceMap": true,
+      "compileHotReLoad": false,
+      "lazyloadPlaceholderEnable": false,
+      "useMultiFrameRuntime": true,
+      "useApiHook": true,
+      "useApiHostProcess": true,
+      "babelSetting": {
+        "ignore": [],
+        "disablePlugins": [],
+        "outputPath": ""
+      },
+      "enableEngineNative": false,
+      "useIsolateContext": true,
+      "userConfirmedBundleSwitch": false,
+      "packNpmManually": false,
+      "packNpmRelationList": [],
+      "minifyWXSS": true,
+      "disableUseStrict": false,
+      "minifyWXML": true,
+      "showES6CompileOption": false,
+      "useCompilerPlugins": false
+    },
+    "compileType": "miniprogram",
+    "libVersion": "3.0.0",
+    "projectname": "NBA2K队友搜索器",
+    "debugOptions": {
+      "hidedInDevtools": []
+    },
+    "scripts": {},
+    "staticServerOptions": {
+      "baseURL": "",
+      "servePath": ""
+    },
+    "isGameTourist": false,
+    "condition": {
+      "search": {
+        "list": []
+      },
+      "conversation": {
+        "list": []
+      },
+      "game": {
+        "list": []
+      },
+      "plugin": {
+        "list": []
+      },
+      "gamePlugin": {
+        "list": []
+      },
+      "miniprogram": {
+        "list": []
+      }
+    }
+  },
+  "jest": {
+    "testEnvironment": "jsdom",
+    "collectCoverageFrom": [
+      "**/*.js",
+      "!app.js",
+      "!utils/logger.js",
+      "!node_modules/**"
+    ],
+    "coverageDirectory": "coverage",
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html"
+    ],
+    "testMatch": [
+      "**/__tests__/**/*.js",
+      "**/?(*.)+(spec|test).js"
+    ],
+    "moduleFileExtensions": [
+      "js",
+      "json"
+    ],
+    "transform": {},
+    "testPathIgnorePatterns": [
+      "/node_modules/"
+    ]
+  },
+  "eslintConfig": {
+    "env": {
+      "browser": true,
+      "es2021": true,
+      "node": true
+    },
+    "extends": [
+      "eslint:recommended",
+      "prettier"
+    ],
+    "plugins": [
+      "prettier"
+    ],
+    "globals": {
+      "wx": "readonly",
+      "App": "readonly",
+      "Page": "readonly",
+      "Component": "readonly",
+      "Behavior": "readonly",
+      "getApp": "readonly",
+      "getCurrentPages": "readonly"
+    },
+    "parserOptions": {
+      "ecmaVersion": 2021,
+      "sourceType": "module"
+    },
+    "rules": {
+      "prettier/prettier": "error",
+      "no-console": "warn",
+      "no-unused-vars": [
+        "error",
+        {
+          "argsIgnorePattern": "^_"
+        }
+      ],
+      "no-undef": "error"
+    }
+  },
+  "prettier": {
+    "semi": true,
+    "trailingComma": "es5",
+    "singleQuote": true,
+    "printWidth": 100,
+    "tabWidth": 2,
+    "useTabs": false,
+    "endOfLine": "lf"
+  }
+}

@@ -1,0 +1,287 @@
+# NBA2K队友搜索器 - Prometheus告警规则
+
+groups:
+  # 系统级别告警
+  - name: system.rules
+    rules:
+      # 高CPU使用率
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "高CPU使用率告警"
+          description: "实例 {{ $labels.instance }} CPU使用率超过80%，当前值: {{ $value }}%"
+
+      # 高内存使用率
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "高内存使用率告警"
+          description: "实例 {{ $labels.instance }} 内存使用率超过85%，当前值: {{ $value }}%"
+
+      # 磁盘空间不足
+      - alert: DiskSpaceLow
+        expr: (1 - (node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"})) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          service: system
+        annotations:
+          summary: "磁盘空间不足告警"
+          description: "实例 {{ $labels.instance }} 磁盘 {{ $labels.mountpoint }} 使用率超过90%，当前值: {{ $value }}%"
+
+      # 系统负载过高
+      - alert: HighSystemLoad
+        expr: node_load15 / count by(instance) (node_cpu_seconds_total{mode="idle"}) > 2
+        for: 10m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "系统负载过高告警"
+          description: "实例 {{ $labels.instance }} 15分钟平均负载过高，当前值: {{ $value }}"
+
+  # 应用服务告警
+  - name: application.rules
+    rules:
+      # 服务不可用
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "服务不可用告警"
+          description: "服务 {{ $labels.job }} 实例 {{ $labels.instance }} 已下线"
+
+      # HTTP错误率过高
+      - alert: HighHTTPErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "HTTP错误率过高告警"
+          description: "服务 {{ $labels.job }} HTTP 5xx错误率超过5%，当前值: {{ $value }}%"
+
+      # 响应时间过长
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "响应时间过长告警"
+          description: "服务 {{ $labels.job }} 95%响应时间超过2秒，当前值: {{ $value }}秒"
+
+      # 请求量异常下降
+      - alert: LowRequestRate
+        expr: rate(http_requests_total[5m]) < 0.1
+        for: 10m
+        labels:
+          severity: warning
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "请求量异常下降告警"
+          description: "服务 {{ $labels.job }} 请求量异常下降，当前值: {{ $value }} req/s"
+
+  # 聊天服务特定告警
+  - name: chat-service.rules
+    rules:
+      # WebSocket连接数过高
+      - alert: HighWebSocketConnections
+        expr: socketio_connected_clients > 1000
+        for: 5m
+        labels:
+          severity: warning
+          service: chat-service
+        annotations:
+          summary: "WebSocket连接数过高告警"
+          description: "聊天服务WebSocket连接数超过1000，当前值: {{ $value }}"
+
+      # 消息队列积压
+      - alert: MessageQueueBacklog
+        expr: message_queue_size > 100
+        for: 5m
+        labels:
+          severity: warning
+          service: chat-service
+        annotations:
+          summary: "消息队列积压告警"
+          description: "聊天服务消息队列积压超过100条，当前值: {{ $value }}"
+
+      # 房间数量异常
+      - alert: AbnormalRoomCount
+        expr: active_rooms_count > 500 or active_rooms_count < 1
+        for: 10m
+        labels:
+          severity: warning
+          service: chat-service
+        annotations:
+          summary: "房间数量异常告警"
+          description: "聊天服务活跃房间数量异常，当前值: {{ $value }}"
+
+  # 数据库告警
+  - name: database.rules
+    rules:
+      # MongoDB连接数过高
+      - alert: HighMongoDBConnections
+        expr: mongodb_connections{state="current"} / mongodb_connections{state="available"} * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: mongodb
+        annotations:
+          summary: "MongoDB连接数过高告警"
+          description: "MongoDB连接使用率超过80%，当前值: {{ $value }}%"
+
+      # MongoDB复制延迟
+      - alert: MongoDBReplicationLag
+        expr: mongodb_replset_member_replication_lag > 10
+        for: 5m
+        labels:
+          severity: warning
+          service: mongodb
+        annotations:
+          summary: "MongoDB复制延迟告警"
+          description: "MongoDB复制延迟超过10秒，当前值: {{ $value }}秒"
+
+      # Redis内存使用率过高
+      - alert: HighRedisMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "Redis内存使用率过高告警"
+          description: "Redis内存使用率超过90%，当前值: {{ $value }}%"
+
+      # Redis连接数过高
+      - alert: HighRedisConnections
+        expr: redis_connected_clients > 100
+        for: 5m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "Redis连接数过高告警"
+          description: "Redis连接数超过100，当前值: {{ $value }}"
+
+  # 网络和负载均衡告警
+  - name: network.rules
+    rules:
+      # Nginx错误率过高
+      - alert: HighNginxErrorRate
+        expr: rate(nginx_http_requests_total{status=~"5.."}[5m]) / rate(nginx_http_requests_total[5m]) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: nginx
+        annotations:
+          summary: "Nginx错误率过高告警"
+          description: "Nginx 5xx错误率超过5%，当前值: {{ $value }}%"
+
+      # SSL证书即将过期
+      - alert: SSLCertificateExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 86400 * 7
+        for: 1h
+        labels:
+          severity: warning
+          service: ssl
+        annotations:
+          summary: "SSL证书即将过期告警"
+          description: "域名 {{ $labels.instance }} 的SSL证书将在7天内过期"
+
+      # 网络延迟过高
+      - alert: HighNetworkLatency
+        expr: probe_duration_seconds > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: network
+        annotations:
+          summary: "网络延迟过高告警"
+          description: "目标 {{ $labels.instance }} 网络延迟超过5秒，当前值: {{ $value }}秒"
+
+  # 业务指标告警
+  - name: business.rules
+    rules:
+      # 用户注册异常
+      - alert: AbnormalUserRegistration
+        expr: rate(user_registrations_total[1h]) > 100 or rate(user_registrations_total[1h]) < 0.1
+        for: 30m
+        labels:
+          severity: warning
+          service: business
+        annotations:
+          summary: "用户注册异常告警"
+          description: "用户注册速率异常，当前值: {{ $value }} 注册/小时"
+
+      # 匹配成功率过低
+      - alert: LowMatchingSuccessRate
+        expr: rate(matching_success_total[1h]) / rate(matching_attempts_total[1h]) * 100 < 50
+        for: 30m
+        labels:
+          severity: warning
+          service: business
+        annotations:
+          summary: "匹配成功率过低告警"
+          description: "匹配成功率低于50%，当前值: {{ $value }}%"
+
+      # 活跃用户数异常下降
+      - alert: ActiveUsersDropped
+        expr: active_users_count < 10
+        for: 1h
+        labels:
+          severity: warning
+          service: business
+        annotations:
+          summary: "活跃用户数异常下降告警"
+          description: "活跃用户数异常下降，当前值: {{ $value }}"
+
+  # 安全告警
+  - name: security.rules
+    rules:
+      # 异常登录尝试
+      - alert: HighFailedLoginAttempts
+        expr: rate(failed_login_attempts_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "异常登录尝试告警"
+          description: "失败登录尝试频率过高，当前值: {{ $value }} 次/分钟"
+
+      # API调用频率异常
+      - alert: HighAPICallRate
+        expr: rate(http_requests_total[1m]) > 1000
+        for: 5m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "API调用频率异常告警"
+          description: "API调用频率异常，可能存在攻击，当前值: {{ $value }} req/min"
+
+      # 异常IP访问
+      - alert: SuspiciousIPActivity
+        expr: rate(http_requests_total{status="403"}[5m]) > 50
+        for: 5m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "异常IP访问告警"
+          description: "检测到异常IP访问活动，403错误频率: {{ $value }} 次/分钟"
